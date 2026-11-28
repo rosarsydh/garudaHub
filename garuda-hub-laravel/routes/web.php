@@ -1,6 +1,6 @@
 <?php
 
-//NIM: 252410102069
+// NIM: 252410102069
 
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AuthController;
