@@ -39,4 +39,16 @@ class User extends Authenticatable
     {
         return $this->hasMany(Bid::class, 'developer_id');
     }
+
+        public function ratingsReceived()
+    {
+        return $this->hasMany(Rating::class, 'developer_id');
+    }
+
+    public function averageRating(): ?float
+    {
+        $avg = $this->ratingsReceived()->avg('bintang');
+
+        return $avg === null ? null : round($avg, 1);
+    }
 }

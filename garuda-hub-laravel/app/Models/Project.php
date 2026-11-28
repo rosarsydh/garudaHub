@@ -25,6 +25,16 @@ class Project extends Model
         return $this->hasMany(Bid::class);
     }
 
+    public function rating()
+    {
+        return $this->hasOne(Rating::class);
+    }
+
+    public function winnerBid()
+    {
+        return $this->hasOne(Bid::class)->where('is_winner', true);
+    }
+
     public function isOpen(): bool
     {
     return $this->status === 'terbuka'

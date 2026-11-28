@@ -16,6 +16,15 @@
                 <td>
                     {{ $bid->developer->name }}
                     @if ($bid->is_winner) <b>(Pemenang)</b> @endif
+                    <br>
+                    @php $avg = $bid->developer->averageRating(); @endphp
+                    <small>
+                        @if ($avg !== null)
+                            ★ {{ $avg }} / 5
+                        @else
+                            Belum ada rating
+                        @endif
+                    </small>
                 </td>
                 <td>Rp {{ number_format($bid->harga, 0, ',', '.') }}</td>
                 <td>{{ $bid->durasi }} hari</td>
@@ -33,6 +42,43 @@
             <tr><td colspan="5">Belum ada penawaran.</td></tr>
         @endforelse
     </table>
+
+    {{-- Rating Developer --}}
+    @php $winnerBid = $bids->firstWhere('is_winner', true); @endphp
+    @if ($winnerBid)
+        <h3>Rating Developer</h3>
+        @if ($project->rating)
+            <p>
+                <b>{{ $winnerBid->developer->name }}</b> mendapat
+                {{ str_repeat('★', $project->rating->bintang) }}{{ str_repeat('☆', 5 - $project->rating->bintang) }}
+                ({{ $project->rating->bintang }}/5)
+            </p>
+            @if ($project->rating->komentar)
+                <p>{!! nl2br(e($project->rating->komentar)) !!}</p>
+            @endif
+        @elseif (auth()->id() === $project->client_id)
+            <form action="{{ route('ratings.store', $project) }}" method="POST">
+                @csrf
+                <label>Nilai {{ $winnerBid->developer->name }}</label>
+                <select name="bintang">
+                    <option value="">-- pilih bintang --</option>
+                    @for ($i = 5; $i >= 1; $i--)
+                        <option value="{{ $i }}" @selected(old('bintang') == $i)>{{ str_repeat('★', $i) }} ({{ $i }})</option>
+                    @endfor
+                </select>
+                @error('bintang') <div class="error">{{ $message }}</div> @enderror
+
+                <label>Komentar (opsional)</label>
+                <textarea name="komentar" rows="3">{{ old('komentar') }}</textarea>
+                @error('komentar') <div class="error">{{ $message }}</div> @enderror
+
+                <br><br>
+                <button class="btn">Kirim rating</button>
+            </form>
+        @else
+            <p><i>Belum ada rating untuk proyek ini.</i></p>
+        @endif
+    @endif
 
     @auth
         @if (auth()->user()->role === 'developer')

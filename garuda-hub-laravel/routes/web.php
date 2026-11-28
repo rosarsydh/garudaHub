@@ -7,6 +7,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BidController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ProjectController;
+use App\Http\Controllers\RatingController;
 use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/projects');
@@ -37,6 +38,10 @@ Route::post('/projects/{project}/bids', [BidController::class, 'store'])
 
 Route::post('/projects/{project}/bids/{bid}/pick', [BidController::class, 'pick'])
     ->name('bids.pick')->middleware(['auth', 'role:klien']);
+
+// Rating: klien menilai developer pemenang
+Route::post('/projects/{project}/rating', [RatingController::class, 'store'])
+    ->name('ratings.store')->middleware(['auth', 'role:klien']);
 
 // Dasbor: klien dan developer saja (admin tidak punya dasbor)
 Route::get('/dashboard', [DashboardController::class, 'index'])
